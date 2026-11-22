@@ -435,7 +435,18 @@ shutil.copy(os.path.join(mrd, "sbin/setlockstate"), os.path.join(rd, "sbin/setlo
 # healthd must match MIUI's framework: our 6.0.1 healthd sends maxChargingCurrent
 # in BatteryProperties, MIUI's 6.0.0 framework doesn't read it, so every field
 # shifts (level 1%, 414 C) and BatteryService shuts down for over-temperature.
-shutil.copy(os.path.join(mrd, "sbin/healthd"), os.path.join(rd, "sbin/healthd"))
+hd = bytearray(open(os.path.join(mrd, "sbin/healthd"), "rb").read())
+# healthd_register_event() adds every fd with EPOLLIN|EPOLLWAKEUP. On the uevent
+# socket that wakeup source ("NETLINK") is kept active by the backlight uevents
+# the 4.14 kernel emits during device suspend, so every suspend aborted (the
+# CM tree carries the source fix, CAF healthd already passes 0). Drop the flag:
+# the wakealarm timerfd is CLOCK_BOOTTIME_ALARM and still wakes the device.
+HD_OFF = 0x1de4                                   # vaddr 0x401de4, LOAD @ 0x400000
+if struct.unpack_from("<I", hd, HD_OFF)[0] != 0x72a40004:     # movk w4, #0x2000, lsl #16
+    sys.exit("healthd: unexpected word at %#x" % HD_OFF)
+struct.pack_into("<I", hd, HD_OFF, 0xd503201f)                # nop -> events = EPOLLIN
+open(os.path.join(rd, "sbin/healthd"), "wb").write(hd)
+os.chmod(os.path.join(rd, "sbin/healthd"), 0o750)
 initrc = open(os.path.join(mrd, "init.rc")).read()
 # MIUI's init.rc is Android 6.0.0; our 6.0.1 init split load_all_props
 initrc = initrc.replace("    load_all_props\n", "    load_system_props\n    load_persist_props\n")
