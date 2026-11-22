@@ -58,7 +58,9 @@ ui_print("MIUI 7 for Nubia Mini 5G (TP1803)");
 ifelse(is_mounted("/system"), unmount("/system"));
 ui_print("Writing system image...");
 show_progress(0.900000, 0);
-block_image_update("/dev/block/bootdevice/by-name/system", package_extract_file("system.transfer.list"), "system.new.dat", "system.patch.dat");
+run_program("/system/bin/sh", "-c", "mkdir -p /cache; mountpoint -q /cache || mount -t ext4 /dev/block/bootdevice/by-name/cache /cache; mkdir -p /cache/recovery");
+block_image_update("/dev/block/bootdevice/by-name/system", package_extract_file("system.transfer.list"), "system.new.dat", "system.patch.dat") ||
+    abort("Failed to write the system image.");
 ui_print("Writing boot image...");
 package_extract_file("boot.img", "/dev/block/bootdevice/by-name/boot");
 set_progress(1.000000);
