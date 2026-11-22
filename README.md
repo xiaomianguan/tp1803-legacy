@@ -104,6 +104,7 @@ use `git apply`:
 | Patch directory | Apply in |
 |---|---|
 | `patches/bionic` | `src/bionic` |
+| `patches/external_jemalloc` | `src/external/jemalloc` |
 | `patches/frameworks_av` | `src/frameworks/av` |
 | `patches/frameworks_base` | `src/frameworks/base` |
 | `patches/frameworks_opt_net_wifi` | `src/frameworks/opt/net/wifi` |
@@ -119,7 +120,7 @@ use `git apply`:
 
 ```sh
 S=~/cm13-build/src; P="$PWD/patches"
-for pair in bionic:bionic frameworks_av:frameworks/av frameworks_base:frameworks/base \
+for pair in bionic:bionic external_jemalloc:external/jemalloc frameworks_av:frameworks/av frameworks_base:frameworks/base \
     frameworks_opt_net_wifi:frameworks/opt/net/wifi \
     hardware_libhardware_legacy:hardware/libhardware_legacy libcore:libcore \
     packages_apps_Camera2:packages/apps/Camera2 system_core:system/core \
